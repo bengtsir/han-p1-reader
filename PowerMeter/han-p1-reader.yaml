@@ -1,0 +1,113 @@
+substitutions:
+  device_name: han-p1-reader
+  friendly_name: Power Meter
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  comment: ESP32-C3 HAN/P1 power meter reader
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+  hardware_uart: USB_SERIAL_JTAG
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "HAN P1 Reader Fallback"
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+status_led:
+  pin:
+    number: GPIO8
+    inverted: true
+
+uart:
+  id: p1_uart
+  rx_pin:
+    number: GPIO20
+    inverted: true
+  baud_rate: 115200
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 1700
+
+dsmr:
+  uart_id: p1_uart
+  max_telegram_length: 1700
+  crc_check: true
+
+sensor:
+  - platform: dsmr
+    energy_delivered_lux:
+      name: Energy Imported
+    energy_returned_lux:
+      name: Energy Exported
+    power_delivered:
+      name: Power Imported
+    power_returned:
+      name: Power Exported
+    power_delivered_l1:
+      name: Power Imported L1
+    power_delivered_l2:
+      name: Power Imported L2
+    power_delivered_l3:
+      name: Power Imported L3
+    power_returned_l1:
+      name: Power Exported L1
+    power_returned_l2:
+      name: Power Exported L2
+    power_returned_l3:
+      name: Power Exported L3
+    voltage_l1:
+      name: Voltage L1
+    voltage_l2:
+      name: Voltage L2
+    voltage_l3:
+      name: Voltage L3
+    current_l1:
+      name: Current L1
+    current_l2:
+      name: Current L2
+    current_l3:
+      name: Current L3
+
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 60s
+    entity_category: diagnostic
+
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: dsmr
+    identification:
+      name: Meter Identification
+      entity_category: diagnostic
+
+  - platform: version
+    name: ESPHome Version
+
+button:
+  - platform: restart
+    name: Restart
